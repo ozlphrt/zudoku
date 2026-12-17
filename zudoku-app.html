@@ -114,7 +114,7 @@
         }
 
         /* TABLET & IPAD PORTRAIT — Dynamically scales board & controls to eliminate excess side padding */
-        @media (min-width: 600px) and (orientation: portrait), (min-width: 600px) and (max-width: 859px) {
+        @media (min-width: 600px) and (orientation: portrait) {
             .shell {
                 max-width: 720px !important;
                 max-width: min(calc(100vw - 32px), calc(100vh - 310px), 720px) !important;
@@ -171,7 +171,7 @@
         }
 
         /* IPAD PRO & TABLET LANDSCAPE TWO-COLUMN LAYOUT */
-        @media (min-width: 860px) and (orientation: landscape) {
+        @media (min-width: 720px) and (min-height: 541px) and (orientation: landscape) {
             .shell {
                 display: grid !important;
                 grid-template-columns: auto minmax(340px, 390px) !important;
@@ -3360,6 +3360,201 @@ html[data-pillars="on"] .sudoku-grid {
         .display-mode-btn .mode-label {
             font-variant-numeric: tabular-nums;
         }
+
+        /* ========================================================
+           MOBILE LANDSCAPE TWO-COLUMN LAYOUT (ALL PHONES IN LANDSCAPE)
+        ======================================================== */
+        @media (orientation: landscape) and (max-height: 540px) {
+            .shell {
+                --mls-pad-y: 6px;
+                --mls-pad-r: max(12px, env(safe-area-inset-right, 12px));
+                --mls-pad-l: max(12px, env(safe-area-inset-left, 12px));
+                --mls-gap-x: clamp(12px, 2.2vw, 22px);
+                --mls-board: min(calc(100vh - 14px), calc(100vw - 278px), 470px);
+                display: grid !important;
+                grid-template-columns: auto minmax(244px, min(350px, calc(100vw - var(--mls-board) - 44px))) !important;
+                grid-template-rows: 1fr auto auto 1fr !important;
+                column-gap: var(--mls-gap-x) !important;
+                row-gap: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                padding: var(--mls-pad-y) var(--mls-pad-r) var(--mls-pad-y) var(--mls-pad-l) !important;
+                justify-content: center !important;
+                align-items: center !important;
+                box-sizing: border-box !important;
+                overflow: hidden !important;
+            }
+            @supports (height: 100dvh) {
+                .shell {
+                    --mls-board: min(calc(100dvh - 14px), calc(100vw - 278px), 470px);
+                }
+            }
+
+            .grid-area {
+                grid-column: 1 !important;
+                grid-row: 1 / 5 !important;
+                width: auto !important;
+                max-width: none !important;
+                height: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                align-self: center !important;
+                justify-self: center !important;
+            }
+
+            .sudoku-grid {
+                width: var(--mls-board) !important;
+                height: var(--mls-board) !important;
+                max-width: var(--mls-board) !important;
+                max-height: var(--mls-board) !important;
+                aspect-ratio: 1 / 1 !important;
+                border-width: 2.5px !important;
+                border-radius: 14px !important;
+                margin: 0 !important;
+            }
+
+            .cell,
+            .cell.given {
+                font-size: clamp(15px, 5.2vh, 24px) !important;
+            }
+            .cell.notes .note-number {
+                font-size: clamp(7px, 1.85vh, 10.5px) !important;
+            }
+            .hint-candidate-number {
+                font-size: clamp(19px, 5.8vh, 28px) !important;
+            }
+
+            .header-bar {
+                grid-column: 2 !important;
+                grid-row: 2 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: 0 !important;
+                height: auto !important;
+                padding: clamp(5px, 1.4vh, 8px) 10px !important;
+                border-radius: 13px !important;
+                margin: 0 !important;
+            }
+
+            .header-bar #game-timer,
+            .header-bar .timer-display {
+                font-size: clamp(17px, 4.8vh, 21px) !important;
+                padding: 3px 9px !important;
+            }
+
+            .header-bar button {
+                width: clamp(30px, 8.5vh, 36px) !important;
+                height: clamp(30px, 8.5vh, 36px) !important;
+                border-radius: 9px !important;
+                padding: 0 !important;
+            }
+
+            .header-bar .display-mode-btn {
+                width: auto !important;
+                height: clamp(30px, 8.5vh, 36px) !important;
+                padding: 0 10px !important;
+                font-size: 11.5px !important;
+                gap: 5px !important;
+                border-radius: 9px !important;
+            }
+
+            .footer-bar {
+                grid-column: 2 !important;
+                grid-row: 3 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: clamp(6px, 1.8vh, 10px) 0 0 0 !important;
+                padding: clamp(7px, 2vh, 11px) clamp(8px, 1.5vw, 12px) !important;
+                gap: clamp(6px, 1.8vh, 9px) !important;
+                border-radius: 15px !important;
+            }
+
+            .input-number-bar {
+                padding: 0 !important;
+                gap: 4px !important;
+                max-width: 100% !important;
+            }
+
+            .num-btn {
+                height: clamp(30px, 9.2vh, 40px) !important;
+                font-size: clamp(16px, 4.6vh, 21px) !important;
+                border-radius: 8px !important;
+            }
+
+            .main-controls-split {
+                gap: clamp(6px, 1.6vh, 9px) !important;
+            }
+
+            .buttons-grid {
+                gap: 5px !important;
+            }
+
+            .buttons-grid .restart-level-btn {
+                height: clamp(27px, 7.8vh, 34px) !important;
+                font-size: clamp(8.5px, 1.25vw, 10.5px) !important;
+                border-radius: 8px !important;
+                letter-spacing: 0.05em !important;
+            }
+
+            .highway-level-bar {
+                padding: clamp(7px, 1.8vh, 10px) clamp(8px, 1.3vw, 12px) !important;
+                grid-template-columns: clamp(54px, 14.5vh, 66px) minmax(0, 1fr) !important;
+                gap: 10px !important;
+                border-radius: 12px !important;
+            }
+
+            .hwy-pod-well {
+                height: clamp(52px, 14.8vh, 66px) !important;
+                border-radius: 10px !important;
+                gap: 1px !important;
+            }
+
+            .hwy-well-cap,
+            .hwy-well-sub {
+                font-size: 7.5px !important;
+            }
+
+            .hwy-well-num {
+                font-size: clamp(19px, 5.4vh, 24px) !important;
+            }
+
+            .hwy-pod-right {
+                gap: clamp(4px, 1.2vh, 7px) !important;
+            }
+
+            .hwy-zone-readout {
+                font-size: 10.5px !important;
+            }
+
+            .hwy-lock-hint {
+                font-size: 9px !important;
+            }
+
+            .hwy-pod-slider-stage {
+                height: 16px !important;
+            }
+
+            .hwy-zone-btn {
+                height: clamp(19px, 5.2vh, 23px) !important;
+                font-size: 8.5px !important;
+                border-radius: 5px !important;
+            }
+
+            .settings-content,
+            #levelOverrideOverlay .victory-content,
+            #victoryOverlay .victory-content {
+                max-height: calc(100dvh - 16px) !important;
+                overflow-y: auto !important;
+            }
+
+            .version-tag {
+                bottom: 4px !important;
+                right: 10px !important;
+                font-size: 8.5px !important;
+            }
+        }
     </style>
 </head>
 
@@ -3484,7 +3679,7 @@ html[data-pillars="on"] .sudoku-grid {
             </div>
         </div>
     </footer>
-    <div class="version-tag">V4.0.0</div>
+    <div class="version-tag">V4.0.1</div>
 </div>
 
 <div id="compatibility-stubs" style="display: none !important;">
@@ -3531,7 +3726,7 @@ html[data-pillars="on"] .sudoku-grid {
         <div style="margin-top: 32px; display: flex; flex-direction: column; gap: 12px;">
             <button class="primary-btn" style="width: 100%; padding: 13px; background: rgba(var(--highlight-rgb), 0.15); border: 1px solid var(--highlight); font-weight: 700; letter-spacing: 1px; border-radius: 12px; cursor: pointer; color: var(--highlight);" onclick="revealPuzzle()">⚡ REVEAL PUZZLE</button>
             <button class="reset-btn" style="width: 100%;" onclick="resetAllData()">RESET ALL DATA</button>
-            <div style="text-align: center; font-size: 11px; color: var(--text); opacity: 0.4; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase;">VERSION 4.0.0</div>
+            <div style="text-align: center; font-size: 11px; color: var(--text); opacity: 0.4; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase;">VERSION 4.0.1</div>
         </div>
     </div>
 </div>
@@ -3610,10 +3805,10 @@ html[data-pillars="on"] .sudoku-grid {
 
 <!-- Hint Tooltip Removed in favor of direct flash-and-place -->
 
-<script src="sarp-solver.js?v=4.0.0"></script>
+<script src="sarp-solver.js?v=4.0.1"></script>
 <script src="master-puzzles.js?v=1"></script>
-<script src="puzzle-catalog.js?v=4.0.0"></script>
-<script src="script.js?v=4.0.0"></script>
+<script src="puzzle-catalog.js?v=4.0.1"></script>
+<script src="script.js?v=4.0.1"></script>
 <script>
     let isInitialized = false;
     

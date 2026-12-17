@@ -1,6 +1,6 @@
 {
   "name": "zudoku",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "A beautiful glassmorphism Sudoku game - completely standalone, no dependencies required",
   "main": "index.html",
   "scripts": {
