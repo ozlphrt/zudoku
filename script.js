@@ -1,6 +1,13 @@
-const AUTO_WINS_PER_STEP = 3;   // wins needed to advance one sub-level (I -> II -> III -> next tier)
-const SUB_LEVELS_PER_TIER = 3;   // Easy/Medium/Hard/Expert each have levels I-III (Master keeps its own 4 stages)
+const AUTO_WINS_PER_STEP = 1;   // 1-100 system: 1 completed puzzle = +1 level
+const SUB_LEVELS_PER_TIER = 3;   // Legacy sub-level count kept for migration compatibility
 const ROMAN_LEVELS = Object.freeze(['I', 'II', 'III', 'IV']);
+const LEVEL_100_ZONES = Object.freeze([
+    { key: 'easy',   label: 'EASY',   short: 'EASY', start: 1,  end: 20 },
+    { key: 'medium', label: 'MEDIUM', short: 'MED',  start: 21, end: 40 },
+    { key: 'hard',   label: 'HARD',   short: 'HARD', start: 41, end: 60 },
+    { key: 'expert', label: 'EXPERT', short: 'EXP',  start: 61, end: 80 },
+    { key: 'master', label: 'MASTER', short: 'MSTR', start: 81, end: 100 }
+]);
 const MASTER_STAGES = Object.freeze([
     { label: 'MASTER I', minRating: 6.2, maxRating: 6.9 },
     { label: 'MASTER II', minRating: 7.0, maxRating: 7.6 },
@@ -33,6 +40,7 @@ class SudokuGame {
         this.bestTimes = this.loadBestTimes();
         this.moveCount = 0;
         this.errorCount = 0;
+        this.mistakeCount = 0;
         this.hintCount = 0;
         this.isGameWon = false;
         this.wasAutoSolved = false;
@@ -181,6 +189,183 @@ class SudokuGame {
         return MASTER_STAGES[index];
     }
 
+    // --- Level 1–100 Helpers ---
+    getLevel100() {
+        const raw = Number(this.autoMode?.level);
+        if (Number.isFinite(raw)) return Math.max(1, Math.min(100, Math.round(raw)));
+        return 1;
+    }
+
+    getMaxLevel100() {
+        const current = this.getLevel100();
+        const rawMax = Number(this.autoMode?.maxLevel);
+        if (Number.isFinite(rawMax)) {
+            return Math.max(current, Math.max(1, Math.min(100, Math.round(rawMax))));
+        }
+        return current;
+    }
+
+    getZoneForLevel(lv = this.getLevel100()) {
+        const clamped = Math.max(1, Math.min(100, Math.round(Number(lv) || 1)));
+        return LEVEL_100_ZONES.find(z => clamped >= z.start && clamped <= z.end) || LEVEL_100_ZONES[0];
+    }
+
+    syncAutoStateFromLevel100(lv = this.getLevel100(), targetState = this.autoMode) {
+        if (!targetState) return;
+        const level = Math.max(1, Math.min(100, Math.round(Number(lv) || 1)));
+        const prevMax = Number(targetState.maxLevel);
+        const safeMax = Number.isFinite(prevMax)
+            ? Math.max(level, Math.max(1, Math.min(100, Math.round(prevMax))))
+            : level;
+        const zone = this.getZoneForLevel(level);
+        const offset = level - zone.start; // 0..19
+        targetState.level = level;
+        targetState.maxLevel = safeMax;
+        targetState.currentTier = zone.key;
+        targetState.currentClues = this.getDifficultyPreset(zone.key).clues;
+        if (zone.key === 'master') {
+            targetState.masterStage = Math.min(3, Math.floor(offset / 5));
+            targetState.subLevel = 0;
+        } else {
+            targetState.subLevel = Math.min(2, Math.floor((offset * 3) / 20));
+        }
+        targetState.winsInLevel = 0;
+        targetState.v100Migrated = true;
+    }
+
+    setLevel100(newLevel, startNewGame = true, allowBeyondMax = false) {
+        const currentLv = this.getLevel100();
+        const maxLv = this.getMaxLevel100();
+        const requested = Math.max(1, Math.min(100, Math.round(Number(newLevel) || 1)));
+        const clamped = allowBeyondMax ? requested : Math.min(maxLv, requested);
+        if (clamped === currentLv) {
+            this.renderHighwayLevelBar();
+            return false;
+        }
+        this.autoMode.active = true;
+        this.difficulty = 'auto';
+        this.syncAutoStateFromLevel100(clamped);
+        this.saveAutoModeState();
+        this.updateAutoDashboard();
+        if (startNewGame) {
+            this.clearGameState();
+            this.newGame();
+        }
+        return true;
+    }
+
+    overrideLevel100(newLevel) {
+        const clamped = Math.max(1, Math.min(100, Math.round(Number(newLevel) || 1)));
+        this.autoMode.active = true;
+        this.difficulty = 'auto';
+        this.syncAutoStateFromLevel100(clamped);
+        this.saveAutoModeState();
+        this.updateAutoDashboard();
+        this.clearGameState();
+        this.newGame();
+        return clamped;
+    }
+
+    // Evaluate solve speed & quality to optionally offer skipping multiple levels on the Solved card.
+    computeSkipOffer(completedLevel) {
+        if (this.wasAutoSolved || completedLevel >= 99) return null;
+        const hints = Number(this.hintCount) || 0;
+        if (hints > 0) return null;
+        const mistakes = (Number(this.errorCount) || 0) + (Number(this.mistakeCount) || 0);
+        if (mistakes > 1) return null;
+
+        const elapsedSec = Math.max(1, Number(this.getElapsedTime()) || 9999);
+        const givens = this.givenCells ? this.givenCells.flat().filter(Boolean).length : 35;
+        const emptyCount = Math.max(20, 81 - givens);
+        // Smooth par time per empty cell: ~4.2s/cell at LV 1 (~2.5m), ~7.5s/cell at LV 50 (~6.5m), ~11s/cell at LV 90
+        const secPerCell = 4.2 + (completedLevel - 1) * 0.075;
+        const parSec = emptyCount * secPerCell;
+        const ratio = elapsedSec / parSec;
+
+        let skipDelta = 0;
+        let tag = '';
+        const earlyScale = completedLevel <= 25 ? 1.35 : completedLevel <= 55 ? 1.0 : 0.7;
+
+        if (mistakes === 0 && ratio <= 0.48) {
+            skipDelta = Math.round(9 * earlyScale); // +12 early, +9 mid, +6 late
+            tag = 'Blazing & Flawless';
+        } else if (mistakes === 0 && ratio <= 0.72) {
+            skipDelta = Math.round(6 * earlyScale); // +8 early, +6 mid, +4 late
+            tag = 'Fast & Flawless';
+        } else if (mistakes === 0 && ratio <= 0.95) {
+            skipDelta = Math.round(4 * earlyScale); // +5 early, +4 mid, +3 late
+            tag = 'Clean Solve';
+        } else if (mistakes <= 1 && ratio <= 0.75) {
+            skipDelta = Math.max(2, Math.round(3 * earlyScale)); // +4 early, +3 mid, +2 late
+            tag = 'Fast Solve';
+        }
+
+        if (skipDelta < 2) return null;
+        const nextLevel = Math.min(100, completedLevel + 1);
+        const skipLevel = Math.min(100, completedLevel + skipDelta);
+        if (skipLevel <= nextLevel) return null;
+
+        return {
+            fromLevel: completedLevel,
+            nextLevel,
+            skipLevel,
+            delta: skipLevel - completedLevel,
+            tag
+        };
+    }
+
+    renderHighwayLevelBar(previewLv) {
+        const currentLv = this.getLevel100();
+        const maxLv = this.getMaxLevel100();
+        const hasPreview = previewLv !== undefined && previewLv !== null && Number.isFinite(Number(previewLv));
+        const lv = hasPreview ? Math.max(1, Math.min(maxLv, Math.round(Number(previewLv)))) : currentLv;
+        const zone = this.getZoneForLevel(lv);
+        const numEl = document.getElementById('hwy_level_num');
+        const zoneEl = document.getElementById('hwy_zone_label');
+        const maxEl = document.getElementById('hwy_max_lv_label');
+        const maxWrap = document.getElementById('hwy_max_lv_btn');
+        const podEl = document.getElementById('highway_level_pod');
+        const slider = document.getElementById('hwy_level_slider');
+        if (numEl) numEl.textContent = String(lv);
+        if (zoneEl) zoneEl.textContent = zone.label;
+        if (maxEl) maxEl.textContent = `MAX LV ${maxLv}`;
+        if (maxWrap) {
+            const canReturnToMax = lv < maxLv;
+            maxWrap.classList.toggle('can-jump', canReturnToMax);
+            maxWrap.title = canReturnToMax
+                ? `Return to your highest unlocked level (Level ${maxLv})`
+                : `Highest unlocked level: ${maxLv}. Solve puzzles to unlock higher levels.`;
+        }
+        const ratio = (lv - 1) / 99;
+        const capRatio = (maxLv - 1) / 99;
+        if (podEl) {
+            podEl.style.setProperty('--lv-ratio', ratio.toFixed(4));
+            podEl.style.setProperty('--lv-cap-ratio', capRatio.toFixed(4));
+        }
+        if (slider) {
+            if (Number(slider.value) !== lv) slider.value = String(lv);
+            slider.classList.toggle('at-floor', maxLv <= 1);
+        }
+        document.querySelectorAll('.hwy-zone-btn[data-zone-key]').forEach(btn => {
+            const zKey = btn.getAttribute('data-zone-key');
+            const zSpec = LEVEL_100_ZONES.find(item => item.key === zKey);
+            btn.classList.remove('done', 'curr', 'locked');
+            if (zSpec) {
+                const isLocked = zSpec.start > maxLv;
+                btn.disabled = isLocked;
+                btn.classList.toggle('locked', isLocked);
+                btn.setAttribute('aria-disabled', isLocked ? 'true' : 'false');
+                btn.title = isLocked
+                    ? `Solve puzzles to unlock ${zSpec.label} (Level ${zSpec.start})`
+                    : (currentLv === zSpec.start
+                        ? `${zSpec.label} (Current Level ${currentLv})`
+                        : `Jump to ${zSpec.label} (Level ${zSpec.start})`);
+                if (zSpec.key === zone.key) btn.classList.add('curr');
+                else if (!isLocked) btn.classList.add('done');
+            }
+        });
+    }
+
     // Current sub-level (0-2) within the active tier. Manual/legacy modes always use level I.
     getSubLevel() {
         if (!this.autoMode?.active || this.getDifficultyPreset().key === 'master') return 0;
@@ -188,11 +373,11 @@ class SudokuGame {
         return Number.isInteger(l) ? Math.max(0, Math.min(SUB_LEVELS_PER_TIER - 1, l)) : 0;
     }
 
-    // "MEDIUM II" style name for messages / aria labels
+    // "LEVEL 42 · HARD" style name for messages / aria labels
     getLevelName() {
-        const preset = this.getDifficultyPreset();
-        if (preset.key === 'master') return this.getMasterStage().label;
-        return `${preset.label} ${ROMAN_LEVELS[this.getSubLevel()]}`;
+        const lv = this.getLevel100();
+        const zone = this.getZoneForLevel(lv);
+        return `LEVEL ${lv} (${zone.label})`;
     }
 
     // Small text under the difficulty dial: Roman numeral level, or stars for Master.
@@ -1639,6 +1824,9 @@ class SudokuGame {
             
             this.moveCount++;
             this.updateMoveCount();
+            if (number !== 0 && this.solution?.[row]?.[col] && number !== this.solution[row][col]) {
+                this.mistakeCount = (this.mistakeCount || 0) + 1;
+            }
             
             // Play success sound
             this.playSound('place');
@@ -2447,56 +2635,19 @@ class SudokuGame {
         // Show victory celebration animation
         this.animateVictoryCelebration();
 
-        // Handle AUTO mode progression
+        // Handle AUTO mode 1–100 progression + solve-quality multi-level skip offer
+        this.lastSolveSkipOffer = null;
         if (this.autoMode && this.autoMode.active) {
-            this.autoMode.winsInLevel++;
-            
-            let message = "";
-            let title = "Great Work!";
-
-            if (this.autoMode.winsInLevel >= AUTO_WINS_PER_STEP) {
-                const currentIndex = DIFFICULTY_PRESETS.findIndex(
-                    preset => preset.key === this.autoMode.currentTier);
-                this.autoMode.winsInLevel = 0;
-                this.autoMode.triesInRank = 0; // Reset tries on level up
-                if (this.autoMode.currentTier === 'master') {
-                    const currentStageIndex = this.autoMode.masterStage;
-                    if (currentStageIndex < MASTER_STAGES.length - 1) {
-                        this.autoMode.masterStage++;
-                        const nextStage = this.getMasterStage();
-                        this.autoMode.levelUpPending = true;
-                        title = "Master Challenge Increased!";
-                        message = `You've advanced to ${nextStage.label}. New puzzles now use SE ratings ${nextStage.minRating}–${nextStage.maxRating}.`;
-                    } else {
-                        this.autoMode.levelUpPending = false;
-                        title = "Mastery Streak!";
-                        message = "You've completed another MASTER IV streak. Your next puzzle stays in the highest rating band.";
-                    }
-                } else if (this.getSubLevel() < SUB_LEVELS_PER_TIER - 1) {
-                    // Next sub-level inside the same tier (e.g. MEDIUM I -> MEDIUM II)
-                    this.autoMode.subLevel = this.getSubLevel() + 1;
-                    this.autoMode.levelUpPending = true;
-                    title = "Level Up!";
-                    message = `You've advanced to ${this.getLevelName()}. ${AUTO_WINS_PER_STEP} completed puzzles unlocked the next level.`;
-                } else {
-                    const nextPreset = DIFFICULTY_PRESETS[Math.max(0, currentIndex) + 1];
-                    this.autoMode.currentTier = nextPreset.key;
-                    this.autoMode.currentClues = nextPreset.clues; // Legacy save compatibility
-                    this.autoMode.subLevel = 0;
-                    if (nextPreset.key === 'master') this.autoMode.masterStage = 0;
-                    this.autoMode.levelUpPending = true;
-                    title = "Challenge Increased!";
-                    message = `You've advanced to ${this.getLevelName()}. ${AUTO_WINS_PER_STEP} completed puzzles unlocked the next difficulty.`;
-                }
-            } else {
-                const remaining = AUTO_WINS_PER_STEP - this.autoMode.winsInLevel;
-                const currentLabel = this.getLevelName();
-                message = `${remaining} more completed ${remaining === 1 ? 'puzzle' : 'puzzles'} to advance from ${currentLabel}.`;
-            }
-            
-            this.autoMode.pendedMessage = message;
-            this.autoMode.pendedTitle = title;
-            
+            const completedLevel = this.getLevel100();
+            this.lastSolveSkipOffer = this.computeSkipOffer(completedLevel);
+            const nextLevel = this.wasAutoSolved ? completedLevel : Math.min(100, completedLevel + 1);
+            this.syncAutoStateFromLevel100(nextLevel);
+            this.autoMode.triesInRank = 0;
+            this.autoMode.levelUpPending = nextLevel > completedLevel;
+            this.autoMode.pendedTitle = nextLevel > completedLevel ? 'Level Up!' : 'Solved';
+            this.autoMode.pendedMessage = nextLevel > completedLevel
+                ? `Advanced to LEVEL ${nextLevel} (${this.getZoneForLevel(nextLevel).label}).`
+                : `Completed LEVEL ${completedLevel}.`;
             this.saveAutoModeState();
             this.updateAutoDashboard();
         }
@@ -3345,12 +3496,22 @@ class SudokuGame {
             throw new Error('The rated Master puzzle catalog is unavailable.');
         }
 
-        const stage = this.getMasterStage();
-        const stagePuzzles = RATED_MASTER_PUZZLES.filter(pair =>
-            pair.r >= stage.minRating && pair.r <= stage.maxRating);
-        if (!stagePuzzles.length) {
-            throw new Error(`No rated puzzle is available for ${stage.label}.`);
+        // Levels 81–100: sort Master puzzles ascending (SE 6.2 -> 9.3) and take a local window around the player's level
+        if (!this._sortedMasterBank) {
+            this._sortedMasterBank = [...RATED_MASTER_PUZZLES].sort((a, b) => {
+                if (a.r !== b.r) return a.r - b.r;
+                const ca = a.p.split('').filter(c => c !== '0').length;
+                const cb = b.p.split('').filter(c => c !== '0').length;
+                return cb - ca;
+            });
         }
+        const lv = this.getLevel100();
+        const mOffset = Math.max(0, Math.min(19, lv - 81)); // 0..19 across Levels 81..100
+        const center = Math.round((mOffset / 19) * (this._sortedMasterBank.length - 1));
+        const lo = Math.max(0, center - 3);
+        const hi = Math.min(this._sortedMasterBank.length, center + 4);
+        const stagePuzzles = this._sortedMasterBank.slice(lo, hi);
+        const stage = this.getMasterStage();
         const pair = stagePuzzles[Math.floor(Math.random() * stagePuzzles.length)];
         const toGrid = value => Array.from({ length: 9 }, (_, row) =>
             value.slice(row * 9, row * 9 + 9).split('').map(Number));
@@ -3385,10 +3546,19 @@ class SudokuGame {
 
     generateFromValidatedCatalog(tierKey) {
         const fullPool = VALIDATED_PUZZLE_CATALOG[tierKey];
-        // Pick from the player's current sub-level; fall back to the whole tier if a level is empty.
-        const level = this.getSubLevel();
-        const levelPool = fullPool.filter(entry => (entry.l || 0) === level);
-        const pool = levelPool.length ? levelPool : fullPool;
+        // Levels 1–80: each 20-level zone maps monotonically onto its 300 sorted puzzles (15 puzzles per level).
+        let pool = fullPool;
+        if (this.autoMode?.active && fullPool.length >= 20) {
+            const zone = LEVEL_100_ZONES.find(z => z.key === tierKey);
+            if (zone) {
+                const lvOffset = Math.max(0, Math.min(19, this.getLevel100() - zone.start));
+                const perLv = fullPool.length / 20;
+                const sIdx = Math.floor(lvOffset * perLv);
+                const eIdx = Math.min(fullPool.length, Math.ceil((lvOffset + 1) * perLv));
+                const slice = fullPool.slice(sIdx, eIdx);
+                if (slice.length) pool = slice;
+            }
+        }
         const pair = pool[Math.floor(Math.random() * pool.length)];
         const toGrid = value => Array.from({ length: 9 }, (_, row) =>
             value.slice(row * 9, row * 9 + 9).split('').map(Number));
@@ -4411,6 +4581,7 @@ class SudokuGame {
         }
         this.moveCount = 0;
         this.errorCount = 0;
+        this.mistakeCount = 0;
         this.hintCount = 0;
         this.isGameWon = false;
         
@@ -4438,6 +4609,10 @@ class SudokuGame {
         if (this.isPaused) this.resumeTimer();
         if (this.isGameWon) return;
 
+        if (!this.isExplainingHint) {
+            this.hintCount = (this.hintCount || 0) + 1;
+            this.updateHintCount();
+        }
         this.currentHint = hint;
         this.isExplainingHint = true;
 
@@ -5395,19 +5570,49 @@ class SudokuGame {
                     state.currentTier = legacyClues >= 38 ? 'easy' :
                         legacyClues >= 30 ? 'medium' : legacyClues >= 22 ? 'hard' : 'expert';
                 }
-                state.currentClues = this.getDifficultyPreset(state.currentTier).clues;
                 state.masterStage = Math.max(0, Math.min(MASTER_STAGES.length - 1,
                     Number.isInteger(state.masterStage) ? state.masterStage : 0));
-                state.winsInLevel = Math.max(0, Math.min(AUTO_WINS_PER_STEP - 1,
-                    Number.isFinite(state.winsInLevel) ? state.winsInLevel : 0));
                 state.subLevel = Math.max(0, Math.min(SUB_LEVELS_PER_TIER - 1,
                     Number.isInteger(state.subLevel) ? state.subLevel : 0));
+                const legacyWins = Math.max(0, Math.min(2, Number.isFinite(state.winsInLevel) ? state.winsInLevel : 0));
+
+                // Migrate existing users' saved tier + sub-level + wins directly into Levels 1–100
+                if (!state.v100Migrated || !Number.isFinite(Number(state.level))) {
+                    let mappedLv = 1;
+                    if (state.currentTier === 'master') {
+                        const mSteps = state.masterStage * 3 + legacyWins; // 0..11
+                        mappedLv = 81 + Math.min(19, Math.round((mSteps / 11) * 19));
+                    } else {
+                        const zone = LEVEL_100_ZONES.find(z => z.key === state.currentTier) || LEVEL_100_ZONES[0];
+                        const tSteps = state.subLevel * 3 + legacyWins; // 0..8
+                        mappedLv = zone.start + Math.min(19, Math.round((tSteps / 9) * 19));
+                    }
+                    this.syncAutoStateFromLevel100(mappedLv, state);
+                    try {
+                        localStorage.setItem('zudoku-auto-state', JSON.stringify(state));
+                    } catch (_) {}
+                } else {
+                    this.syncAutoStateFromLevel100(state.level, state);
+                }
                 return state;
             } catch (e) {
                 console.error('Error parsing auto state:', e);
             }
         }
-        return { active: false, currentTier: 'medium', currentClues: 34, totalTries: 0, triesInRank: 0, winsInLevel: 0, masterStage: 0, subLevel: 0 };
+        // Brand-new players start from Level 1
+        return {
+            active: true,
+            level: 1,
+            maxLevel: 1,
+            v100Migrated: true,
+            currentTier: 'easy',
+            currentClues: 44,
+            totalTries: 0,
+            triesInRank: 0,
+            winsInLevel: 0,
+            masterStage: 0,
+            subLevel: 0
+        };
     }
 
     loadSarpMode() {
@@ -5689,7 +5894,7 @@ class SudokuGame {
     }
     
     updateAutoDashboard() {
-        // Unified Level Indicator in Header (Lxx)
+        this.renderHighwayLevelBar();
         const levelBtn = document.getElementById('level_indicator');
         if (levelBtn) {
             const preset = this.getDifficultyPreset();
@@ -5698,38 +5903,14 @@ class SudokuGame {
             levelBtn.dataset.difficulty = preset.key;
             levelBtn.title = `${this.getLevelName()} difficulty`;
             levelBtn.setAttribute('aria-label', `${rating} difficulty. Click to change difficulty`);
-            const label = document.getElementById('difficulty_display_label');
-            if (label) {
-                const isMaster = preset.key === 'master';
-                label.textContent = this.getDialLevelText();
-                label.toggleAttribute('data-master-stars', isMaster);
-                if (isMaster) label.setAttribute('aria-label', this.getMasterStage().label);
-                else label.removeAttribute('aria-label');
-            }
-
-            const index = DIFFICULTY_PRESETS.findIndex(item => item.key === preset.key);
-            const percent = index / (DIFFICULTY_PRESETS.length - 1);
-            const angle = percent * (2 * Math.PI);
-            levelBtn.style.setProperty('--dial-angle', `${angle}rad`);
         }
     }
 
     cycleDifficulty() {
-        const currentIndex = Math.max(0, DIFFICULTY_PRESETS.findIndex(
-            preset => preset.key === this.autoMode.currentTier));
-        const nextPreset = DIFFICULTY_PRESETS[(currentIndex + 1) % DIFFICULTY_PRESETS.length];
-
-        this.autoMode.active = true;
-        this.difficulty = 'auto';
-        this.autoMode.currentTier = nextPreset.key;
-        this.autoMode.currentClues = nextPreset.clues; // Legacy save compatibility
-        this.autoMode.masterStage = nextPreset.key === 'master' ? 0 : this.autoMode.masterStage;
-        this.autoMode.subLevel = 0;
-        this.autoMode.winsInLevel = 0;
-        this.autoMode.triesInRank = 0;
-        this.saveAutoModeState();
-        this.clearGameState();
-        this.newGame();
+        const currentZone = this.getZoneForLevel();
+        const idx = LEVEL_100_ZONES.findIndex(z => z.key === currentZone.key);
+        const nextZone = LEVEL_100_ZONES[(idx + 1) % LEVEL_100_ZONES.length];
+        this.setLevel100(nextZone.start, true);
     }
 
     resetHintPulseTimer() {
@@ -8482,6 +8663,9 @@ function debugCurrentPuzzle() {
 
 // Keyboard support
 document.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) {
+        return;
+    }
     if (e.key >= '1' && e.key <= '9') {
         inputNumber(parseInt(e.key));
     } else if (e.key === 'Delete' || e.key === 'Backspace') {

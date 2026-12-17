@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zudoku-cache-v3.9.2';
+const CACHE_NAME = 'zudoku-cache-v4.0.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

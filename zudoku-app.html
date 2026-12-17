@@ -326,37 +326,26 @@
 
             .main-controls-split {
                 padding: 0 !important;
-                gap: 16px !important;
+                gap: 10px !important;
                 width: 100% !important;
                 display: flex !important;
-                align-items: center !important;
-                justify-content: space-between !important;
-            }
-
-            .dial-section {
-                gap: 6px !important;
-            }
-
-            #level_indicator {
-                width: clamp(100px, 13vh, 116px) !important;
-                height: clamp(100px, 13vh, 116px) !important;
-                font-size: clamp(16px, 2.3vh, 22px) !important;
-            }
-
-            .dial-label {
-                font-size: 11px !important;
-                letter-spacing: 2px !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                justify-content: flex-start !important;
             }
 
             .buttons-grid {
-                gap: 10px !important;
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+                width: 100% !important;
             }
 
             .restart-level-btn {
-                height: clamp(46px, 6vh, 52px) !important;
-                border-radius: 14px !important;
+                height: clamp(36px, 4.8vh, 40px) !important;
+                padding: 0 4px !important;
+                border-radius: 11px !important;
                 background: rgba(255, 255, 255, 0.04) !important;
-                border: 1px solid rgba(255, 255, 255, 0.08) !important;
+                border: 1px solid rgba(255, 255, 255, 0.09) !important;
                 box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
                 transition: all 0.15s ease !important;
             }
@@ -1527,35 +1516,539 @@
         
         .main-controls-split {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            gap: 24px;
-            padding: 0 8px;
-        }
-
-        .dial-section {
-            display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .dial-label {
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            color: var(--highlight);
-            opacity: 0.6;
-            text-transform: uppercase;
+            align-items: stretch;
+            justify-content: flex-start;
+            width: 100%;
+            gap: 10px;
+            padding: 0;
         }
 
         .buttons-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            width: 100%;
+        }
+
+        .buttons-grid .restart-level-btn {
+            height: 38px;
+            padding: 0 4px;
+            border-radius: 11px;
+            font-family: 'Outfit', var(--font), sans-serif;
+            font-size: clamp(10px, 2.6vw, 11.5px);
+            font-weight: 800;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        #hintBtn.restart-level-btn {
+            color: var(--highlight) !important;
+            border-color: rgba(var(--highlight-rgb), 0.52) !important;
+            box-shadow:
+                inset 0 2px 6px rgba(0, 0, 0, 0.35),
+                0 4px 12px rgba(0, 0, 0, 0.35),
+                0 0 12px rgba(var(--highlight-rgb), 0.16) !important;
+        }
+        [data-theme="light"] #hintBtn.restart-level-btn {
+            color: var(--highlight) !important;
+            border-color: rgba(var(--highlight-rgb), 0.55) !important;
+            box-shadow:
+                inset 0 2px 5px rgba(255, 255, 255, 0.9),
+                0 3px 10px rgba(0, 0, 0, 0.06),
+                0 0 10px rgba(var(--highlight-rgb), 0.12) !important;
+        }
+        #hintBtn.restart-level-btn:hover {
+            background: var(--highlight) !important;
+            color: #ffffff !important;
+            border-color: var(--highlight) !important;
+        }
+
+        /* ========================================================
+           #3 SPLIT INSTRUMENT POD (HERO LEVEL WELL + MILESTONE RAIL)
+        ======================================================== */
+        .highway-level-bar {
+            width: 100%;
+            --lv-ratio: 0;
+            --lv-cap-ratio: 0;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 12px 14px;
+            display: grid;
+            grid-template-columns: 76px minmax(0, 1fr);
+            gap: 14px;
+            align-items: center;
+            box-sizing: border-box;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 14px rgba(0, 0, 0, 0.28);
+        }
+        [data-theme="light"] .highway-level-bar {
+            background: #ffffff;
+            border: 1px solid rgba(15, 20, 30, 0.08);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        html[data-pillars="on"] .highway-level-bar {
+            background: linear-gradient(145deg, #1d2026, #17191e) !important;
+            border: 1px solid rgba(255, 255, 255, 0.07) !important;
+            box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.06), 2px 3px 10px rgba(0, 0, 0, 0.45) !important;
+        }
+        html[data-pillars="on"][data-theme="light"] .highway-level-bar {
+            background: linear-gradient(145deg, #f7f9fc, #ebeef5) !important;
+            border: 1px solid rgba(0, 0, 0, 0.07) !important;
+            box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.95), 2px 3px 8px rgba(0, 0, 0, 0.08) !important;
+        }
+        html[data-splitflap="on"] .highway-level-bar {
+            background: #17191f !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        html[data-splitflap="on"][data-theme="light"] .highway-level-bar {
+            background: #f5f7fa !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+        }
+
+        /* Left Hero Level Well */
+        .hwy-pod-well {
+            background: #101216;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 13px;
+            height: 78px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            box-shadow: inset 1px 2px 5px rgba(0, 0, 0, 0.78), inset -1px -1px 0 rgba(255, 255, 255, 0.05);
+            user-select: none;
+            cursor: pointer;
+            transition: transform 0.08s ease;
+        }
+        .hwy-pod-well:active {
+            transform: scale(0.96);
+        }
+        [data-theme="light"] .hwy-pod-well {
+            background: #e7ebf2;
+            border-color: rgba(15, 20, 30, 0.08);
+            box-shadow: inset 1px 2px 4px rgba(15, 20, 30, 0.14), inset -1px -1px 0 rgba(255, 255, 255, 0.92);
+        }
+        .hwy-well-cap {
+            font-family: 'Outfit', var(--font), sans-serif;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            padding-left: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.46);
+            line-height: 1;
+        }
+        [data-theme="light"] .hwy-well-cap {
+            color: rgba(15, 20, 30, 0.5);
+        }
+        .hwy-well-num {
+            font-family: 'Outfit', var(--font), sans-serif;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            line-height: 1.02;
+            color: var(--highlight);
+            font-variant-numeric: tabular-nums;
+        }
+        .hwy-well-sub {
+            font-family: 'Outfit', var(--font), sans-serif;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.36);
+            line-height: 1;
+        }
+        [data-theme="light"] .hwy-well-sub {
+            color: rgba(15, 20, 30, 0.44);
+        }
+
+        /* Right Milestone Rail Deck */
+        .hwy-pod-right {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+        .hwy-pod-rhead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .hwy-zone-readout {
+            font-family: 'Outfit', var(--font), sans-serif;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1;
+        }
+        [data-theme="light"] .hwy-zone-readout {
+            color: #15181f;
+        }
+        .hwy-lock-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 3px 6px;
+            margin: -3px -6px;
+            border-radius: 6px;
+            font-family: 'Outfit', var(--font), sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.46);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            user-select: none;
+            cursor: default;
+        }
+        .hwy-lock-hint.can-jump {
+            cursor: pointer;
+            color: var(--highlight);
+            background: rgba(var(--highlight-rgb), 0.11);
+            border-color: rgba(var(--highlight-rgb), 0.28);
+        }
+        .hwy-lock-hint.can-jump:hover {
+            border-color: var(--highlight);
+        }
+        [data-theme="light"] .hwy-lock-hint {
+            color: rgba(15, 20, 30, 0.52);
+        }
+        [data-theme="light"] .hwy-lock-hint.can-jump {
+            color: var(--highlight);
+        }
+        .hwy-lock-ico {
+            width: 10px;
+            height: 10px;
+            flex-shrink: 0;
+            opacity: 0.85;
+        }
+
+        /* Custom Slider Track + Dark-Centered Ring Knob */
+        .hwy-pod-slider-stage {
+            position: relative;
+            height: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .hwy-pod-track {
+            position: relative;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.09);
+            overflow: hidden;
+        }
+        [data-theme="light"] .hwy-pod-track {
+            background: rgba(15, 20, 30, 0.11);
+        }
+        .hwy-pod-cap {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: calc(9px + (100% - 18px) * var(--lv-cap-ratio));
+            border-radius: 999px;
+            background: rgba(var(--highlight-rgb), 0.25);
+        }
+        .hwy-pod-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: calc(9px + (100% - 18px) * var(--lv-ratio));
+            border-radius: 999px;
+            background: var(--highlight);
+            box-shadow: 0 0 10px rgba(var(--highlight-rgb), 0.45);
+        }
+        .hwy-pod-knob {
+            position: absolute;
+            top: 50%;
+            left: calc(9px + (100% - 18px) * var(--lv-ratio));
+            transform: translate(-50%, -50%);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #1b1d23;
+            border: 4px solid var(--highlight);
+            box-shadow: 0 2px 7px rgba(0, 0, 0, 0.55), 0 0 10px rgba(var(--highlight-rgb), 0.3);
+            pointer-events: none;
+            z-index: 2;
+            box-sizing: border-box;
+            transition: transform 0.1s ease;
+        }
+        [data-theme="light"] .hwy-pod-knob {
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 20, 30, 0.22), 0 0 8px rgba(var(--highlight-rgb), 0.22);
+        }
+        .hwy-pod-slider-stage:active .hwy-pod-knob {
+            transform: translate(-50%, -50%) scale(1.12);
+        }
+        input.hwy-slider-hit {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 28px;
+            margin: 0;
+            opacity: 0;
+            cursor: grab;
+            z-index: 4;
+            touch-action: pan-x !important;
+        }
+        input.hwy-slider-hit:active {
+            cursor: grabbing;
+        }
+        input.hwy-slider-hit.at-floor {
+            cursor: default;
+        }
+
+        /* 5 Milestone Stops */
+        .hwy-zones {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 4px;
+        }
+        .hwy-zone-btn {
+            height: 24px;
+            padding: 0 2px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            background: rgba(255, 255, 255, 0.045);
+            color: rgba(255, 255, 255, 0.48);
+            font-family: 'Outfit', var(--font), sans-serif;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.15s ease;
+            user-select: none;
+            white-space: nowrap;
+        }
+        [data-theme="light"] .hwy-zone-btn {
+            background: rgba(15, 20, 30, 0.07);
+            color: rgba(15, 20, 30, 0.68);
+        }
+        .hwy-zone-btn.done {
+            background: rgba(var(--highlight-rgb), 0.13);
+            border-color: rgba(var(--highlight-rgb), 0.22);
+            color: rgba(255, 255, 255, 0.88);
+        }
+        [data-theme="light"] .hwy-zone-btn.done {
+            background: rgba(var(--highlight-rgb), 0.13);
+            border-color: rgba(var(--highlight-rgb), 0.28);
+            color: #15181f;
+        }
+        .hwy-zone-btn.curr {
+            background: var(--highlight);
+            border-color: var(--highlight);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(var(--highlight-rgb), 0.3);
+        }
+        [data-theme="light"] .hwy-zone-btn.curr {
+            background: var(--highlight);
+            border-color: var(--highlight);
+            color: #ffffff;
+        }
+        .hwy-zone-btn:not(:disabled):not(.curr):hover {
+            border-color: var(--highlight);
+            color: #ffffff;
+        }
+        [data-theme="light"] .hwy-zone-btn:not(:disabled):not(.curr):hover {
+            border-color: var(--highlight);
+            color: var(--highlight);
+        }
+        .hwy-zone-btn.locked,
+        .hwy-zone-btn:disabled {
+            opacity: 0.32;
+            cursor: not-allowed;
+        }
+        [data-theme="light"] .hwy-zone-btn.locked,
+        [data-theme="light"] .hwy-zone-btn:disabled {
+            opacity: 0.45;
+        }
+        @media (max-height: 700px) {
+            .highway-level-bar {
+                padding: 10px 12px;
+                grid-template-columns: 70px minmax(0, 1fr);
+                gap: 11px;
+            }
+            .hwy-pod-well {
+                height: 70px;
+            }
+            .hwy-well-num {
+                font-size: 25px;
+            }
+            .hwy-zone-btn {
+                height: 22px;
+            }
+        }
+
+        /* Compact Multi-Level Skip Buttons on Solved Card */
+        .leaderboard-section:empty {
+            display: none !important;
+            margin: 0 !important;
+        }
+        #victoryOverlay .victory-content {
+            min-width: 196px !important;
+            max-width: 236px !important;
+        }
+        .victory-actions-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+        }
+        .victory-content .primary-btn#victorySkipBtn {
+            color: #ffffff !important;
+            white-space: nowrap;
+        }
+        .victory-secondary-btn {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: rgba(255, 255, 255, 0.86) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            box-shadow: none !important;
+        }
+        .victory-secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.14) !important;
+            color: #ffffff !important;
+        }
+        [data-theme="light"] .victory-secondary-btn {
+            background: rgba(15, 20, 30, 0.06) !important;
+            color: #22262e !important;
+            border: 1px solid rgba(15, 20, 30, 0.14) !important;
+        }
+        [data-theme="light"] .victory-secondary-btn:hover {
+            background: rgba(15, 20, 30, 0.11) !important;
+        }
+
+        /* 7-Tap Level Override Dialog */
+        #levelOverrideOverlay .victory-content {
+            min-width: 248px !important;
+            max-width: 286px !important;
+            padding: 18px 18px 16px !important;
             gap: 10px;
-            flex: 1;
+        }
+        .override-zone-sub {
+            font-family: 'Outfit', var(--font), sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.62);
+            margin-top: -2px;
+        }
+        [data-theme="light"] .override-zone-sub {
+            color: rgba(15, 20, 30, 0.6);
+        }
+        .override-stepper-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 2px;
+        }
+        .override-step-btn {
+            width: 40px !important;
+            height: 44px !important;
+            border-radius: 10px !important;
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+            background: rgba(255, 255, 255, 0.07) !important;
+            color: #ffffff !important;
+            font-family: 'Outfit', var(--font), sans-serif !important;
+            font-size: 20px !important;
+            font-weight: 800 !important;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .override-step-btn:active {
+            transform: scale(0.94);
+        }
+        [data-theme="light"] .override-step-btn {
+            background: rgba(15, 20, 30, 0.06) !important;
+            border-color: rgba(15, 20, 30, 0.14) !important;
+            color: #15181f !important;
+        }
+        input#levelOverrideInput {
+            width: 96px;
+            height: 46px;
+            border-radius: 11px;
+            border: 1.5px solid rgba(var(--highlight-rgb), 0.55);
+            background: #101216;
+            color: var(--highlight);
+            font-family: 'Outfit', var(--font), sans-serif;
+            font-size: 26px;
+            font-weight: 900;
+            text-align: center;
+            outline: none;
+            font-variant-numeric: tabular-nums;
+            -webkit-user-select: text !important;
+            user-select: text !important;
+            touch-action: manipulation !important;
+            -moz-appearance: textfield;
+        }
+        input#levelOverrideInput::-webkit-outer-spin-button,
+        input#levelOverrideInput::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        [data-theme="light"] input#levelOverrideInput {
+            background: #eef1f6;
+            color: var(--highlight);
+        }
+        input#levelOverrideRange {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            margin: 6px 0 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            outline: none;
+            cursor: pointer;
+            touch-action: pan-x !important;
+        }
+        [data-theme="light"] input#levelOverrideRange {
+            background: rgba(15, 20, 30, 0.14);
+        }
+        input#levelOverrideRange::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3.5px solid var(--highlight);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+            cursor: grab;
+        }
+        input#levelOverrideRange::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3.5px solid var(--highlight);
+            cursor: grab;
         }
 
         #level_indicator {
@@ -2939,49 +3432,59 @@ html[data-pillars="on"] .sudoku-grid {
         </div>
 
         <div class="main-controls-split">
-            <!-- Left: Dial Section -->
-            <div class="dial-section">
-                <div class="level-dial-wrap"><svg class="ld-outer" id="level_outer_ring" viewBox="0 0 140 140" aria-hidden="true"></svg><button id="level_indicator" onclick="game.cycleDifficulty()" aria-label="Medium difficulty. Click to change difficulty">MEDIUM</button></div>
-                <div class="dial-label" id="difficulty_display_label">Difficulty</div>
+            <!-- Top Row: 1x4 Word Action Buttons -->
+            <div class="buttons-grid">
+                <button class="restart-level-btn" onclick="revealIncorrect()" id="revealWrongBtn" aria-label="Check for incorrect numbers" title="Check for incorrect numbers">CHECK</button>
+                <button class="restart-level-btn" onclick="showConfirmRestart()" aria-label="Reset current puzzle" title="Reset current puzzle">RESET</button>
+                <button id="hintBtn" class="restart-level-btn" onclick="showSmartHint()" aria-label="Explain next logical hint" title="Explain next logical hint">HINT</button>
+                <button id="settings_btn" class="restart-level-btn" onclick="toggleSettings()" aria-label="Open settings" title="Open settings">SETTINGS</button>
             </div>
 
-            <!-- Right: 2x2 Grid Section -->
-            <div class="buttons-grid">
-                <button class="restart-level-btn" onclick="revealIncorrect()" id="revealWrongBtn" aria-label="Reveal incorrect numbers" title="Reveal incorrect numbers">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9"></circle>
-                        <path d="M12 7v6"></path>
-                        <path d="M12 16.5v.01"></path>
-                    </svg>
-                </button>
-                <button class="restart-level-btn" onclick="showConfirmRestart()">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                        <path d="M3 3v5h5"></path>
-                    </svg>
-                </button>
-                <button id="hintBtn" class="restart-level-btn" onclick="showSmartHint()">
-                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" class="engraved-icon">
-                        <!-- Bulb Outline -->
-                        <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .5 2.2 1.5 3.1.7.7 1.3 1.5 1.5 2.5"></path>
-                        <path d="M9 18h6"></path>
-                        <path d="M10 22h4"></path>
-                        <!-- Filaments/Rays -->
-                        <path d="M12 5v2" opacity="0.6"></path>
-                        <path d="M12 11v2" opacity="0.6"></path>
-                        <path d="M9 8h6" opacity="0.6"></path>
-                    </svg>
-                </button>
-                <button id="settings_btn" class="restart-level-btn" onclick="toggleSettings()">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                    </svg>
-                </button>
+            <!-- Bottom Row: #3 Split Instrument Pod (Hero Level Well + Milestone Rail) -->
+            <div class="highway-level-bar" id="highway_level_pod" aria-label="Difficulty level selector">
+                <div class="hwy-pod-well" id="hwy_pod_well" onclick="onHeroLevelWellTap(event)">
+                    <span class="hwy-well-cap">LEVEL</span>
+                    <span class="hwy-well-num" id="hwy_level_num">1</span>
+                    <span class="hwy-well-sub">OF 100</span>
+                </div>
+                <div class="hwy-pod-right">
+                    <div class="hwy-pod-rhead">
+                        <div class="hwy-zone-readout" id="hwy_zone_label">EASY</div>
+                        <button type="button" class="hwy-lock-hint" id="hwy_max_lv_btn" onclick="jumpToMaxUnlockedLevel()" title="Highest unlocked level">
+                            <svg class="hwy-lock-ico" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="5.2" width="7.6" height="5.4" rx="1.4"/><path d="M3.8 5.2V3.6a2.2 2.2 0 0 1 4.4 0v1.6"/></svg>
+                            <span id="hwy_max_lv_label">MAX LV 1</span>
+                        </button>
+                    </div>
+                    <div class="hwy-pod-slider-stage">
+                        <div class="hwy-pod-track" aria-hidden="true">
+                            <div class="hwy-pod-cap"></div>
+                            <div class="hwy-pod-fill"></div>
+                        </div>
+                        <div class="hwy-pod-knob" aria-hidden="true"></div>
+                        <input
+                            type="range"
+                            min="1"
+                            max="100"
+                            value="1"
+                            id="hwy_level_slider"
+                            class="hwy-slider-hit"
+                            aria-label="Select level 1 to 100"
+                            oninput="onHighwaySliderInput(this.value)"
+                            onchange="onHighwaySliderCommit(this.value)"
+                        >
+                    </div>
+                    <div class="hwy-zones" role="group" aria-label="Difficulty milestone zones">
+                        <button type="button" class="hwy-zone-btn curr" data-zone-key="easy" onclick="jumpToHighwayZone(1)" title="Easy (Level 1)">EASY</button>
+                        <button type="button" class="hwy-zone-btn" data-zone-key="medium" onclick="jumpToHighwayZone(21)" title="Medium (Level 21)">MED</button>
+                        <button type="button" class="hwy-zone-btn" data-zone-key="hard" onclick="jumpToHighwayZone(41)" title="Hard (Level 41)">HARD</button>
+                        <button type="button" class="hwy-zone-btn" data-zone-key="expert" onclick="jumpToHighwayZone(61)" title="Expert (Level 61)">EXP</button>
+                        <button type="button" class="hwy-zone-btn" data-zone-key="master" onclick="jumpToHighwayZone(81)" title="Master (Level 81)">MSTR</button>
+                    </div>
+                </div>
             </div>
         </div>
     </footer>
-    <div class="version-tag">V3.9.2</div>
+    <div class="version-tag">V4.0.0</div>
 </div>
 
 <div id="compatibility-stubs" style="display: none !important;">
@@ -3028,7 +3531,7 @@ html[data-pillars="on"] .sudoku-grid {
         <div style="margin-top: 32px; display: flex; flex-direction: column; gap: 12px;">
             <button class="primary-btn" style="width: 100%; padding: 13px; background: rgba(var(--highlight-rgb), 0.15); border: 1px solid var(--highlight); font-weight: 700; letter-spacing: 1px; border-radius: 12px; cursor: pointer; color: var(--highlight);" onclick="revealPuzzle()">⚡ REVEAL PUZZLE</button>
             <button class="reset-btn" style="width: 100%;" onclick="resetAllData()">RESET ALL DATA</button>
-            <div style="text-align: center; font-size: 11px; color: var(--text); opacity: 0.4; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase;">VERSION 3.9.2</div>
+            <div style="text-align: center; font-size: 11px; color: var(--text); opacity: 0.4; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase;">VERSION 4.0.0</div>
         </div>
     </div>
 </div>
@@ -3044,7 +3547,10 @@ html[data-pillars="on"] .sudoku-grid {
         <p class="victory-reaction">Solved</p>
         <h1 id="victoryTime" class="hero-time">00:00:00</h1>
         <div id="leaderboardSection" class="leaderboard-section"></div>
-        <button class="primary-btn" onclick="advanceToNextLevel()">CONTINUE</button>
+        <div class="victory-actions-stack">
+            <button id="victorySkipBtn" class="primary-btn" style="display: none;" onclick="acceptMultiLevelSkip()">⚡ SKIP TO LV 10</button>
+            <button id="victoryContinueBtn" class="primary-btn" onclick="advanceToNextLevel()">CONTINUE</button>
+        </div>
     </div>
 </div>
 
@@ -3054,6 +3560,41 @@ html[data-pillars="on"] .sudoku-grid {
             <div style="display: flex; gap: 12px; width: 100%; margin-top: 24px;">
                 <button class="primary-btn" style="background: rgba(255,255,255,0.1);" onclick="closeModal('confirmOverlay')">BACK</button>
                 <button class="primary-btn" onclick="proceedWithRestart()">CLEAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="levelOverrideOverlay" class="modal-overlay" onclick="if(event.target === this) closeModal('levelOverrideOverlay')">
+        <div class="victory-content">
+            <p class="victory-reaction">Level Override</p>
+            <div id="overrideZoneBadge" class="override-zone-sub">EASY · 1–20</div>
+            <div class="override-stepper-row">
+                <button type="button" class="override-step-btn" onclick="stepOverrideLevel(-1)" aria-label="Decrease level">−</button>
+                <input
+                    type="number"
+                    id="levelOverrideInput"
+                    min="1"
+                    max="100"
+                    value="1"
+                    inputmode="numeric"
+                    aria-label="Target level 1 to 100"
+                    oninput="syncOverrideControls(this.value, 'input')"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();applyLevelOverride();}else if(event.key==='Escape'){closeModal('levelOverrideOverlay');}"
+                >
+                <button type="button" class="override-step-btn" onclick="stepOverrideLevel(1)" aria-label="Increase level">+</button>
+            </div>
+            <input
+                type="range"
+                id="levelOverrideRange"
+                min="1"
+                max="100"
+                value="1"
+                aria-label="Scrub target level 1 to 100"
+                oninput="syncOverrideControls(this.value, 'range')"
+            >
+            <div style="display: flex; gap: 8px; width: 100%; margin-top: 4px;">
+                <button type="button" class="primary-btn victory-secondary-btn" onclick="closeModal('levelOverrideOverlay')">CANCEL</button>
+                <button type="button" class="primary-btn" style="color: #ffffff !important;" onclick="applyLevelOverride()">GO</button>
             </div>
         </div>
     </div>
@@ -3069,26 +3610,29 @@ html[data-pillars="on"] .sudoku-grid {
 
 <!-- Hint Tooltip Removed in favor of direct flash-and-place -->
 
-<script src="sarp-solver.js?v=3.9.2"></script>
+<script src="sarp-solver.js?v=4.0.0"></script>
 <script src="master-puzzles.js?v=1"></script>
-<script src="puzzle-catalog.js?v=3.9.2"></script>
-<script src="script.js?v=3.9.2"></script>
+<script src="puzzle-catalog.js?v=4.0.0"></script>
+<script src="script.js?v=4.0.0"></script>
 <script>
     let isInitialized = false;
     
     // Prevent iOS magnifier / callout / text selection during long press note-taking
     document.addEventListener('selectstart', (e) => {
+        if (e.target && e.target.closest && e.target.closest('input, textarea')) return;
         e.preventDefault();
         return false;
     }, { passive: false });
 
     document.addEventListener('contextmenu', (e) => {
+        if (e.target && e.target.closest && e.target.closest('input, textarea')) return;
         e.preventDefault();
         e.stopPropagation();
         return false;
     }, { passive: false });
 
     document.addEventListener('selectionchange', () => {
+        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
         const sel = window.getSelection();
         if (sel && sel.rangeCount > 0) {
             sel.removeAllRanges();
@@ -3448,11 +3992,135 @@ html[data-pillars="on"] .sudoku-grid {
 
     function showConfirmRestart() { showModal('confirmOverlay'); }
     function proceedWithRestart() { if (window.game) window.game.restartLevel(); closeModal('confirmOverlay'); }
+    function onHighwaySliderInput(val) {
+        if (!window.game || typeof window.game.renderHighwayLevelBar !== 'function') return;
+        const maxLv = typeof window.game.getMaxLevel100 === 'function'
+            ? window.game.getMaxLevel100()
+            : window.game.getLevel100();
+        const clamped = Math.max(1, Math.min(maxLv, Math.round(Number(val) || 1)));
+        const slider = document.getElementById('hwy_level_slider');
+        if (slider && Number(slider.value) !== clamped) {
+            slider.value = String(clamped);
+        }
+        window.game.renderHighwayLevelBar(clamped);
+    }
+    function onHighwaySliderCommit(val) {
+        if (!window.game || typeof window.game.setLevel100 !== 'function') return;
+        const maxLv = typeof window.game.getMaxLevel100 === 'function'
+            ? window.game.getMaxLevel100()
+            : window.game.getLevel100();
+        const clamped = Math.max(1, Math.min(maxLv, Math.round(Number(val) || 1)));
+        if (clamped !== window.game.getLevel100()) {
+            window.game.setLevel100(clamped, true, false);
+        } else {
+            window.game.renderHighwayLevelBar();
+        }
+    }
+    function jumpToHighwayZone(targetLevel) {
+        if (!window.game || typeof window.game.setLevel100 !== 'function') return;
+        const maxLv = typeof window.game.getMaxLevel100 === 'function'
+            ? window.game.getMaxLevel100()
+            : window.game.getLevel100();
+        const target = Math.round(Number(targetLevel) || 1);
+        if (target > maxLv || target === window.game.getLevel100()) return;
+        window.game.vibrate?.(12);
+        window.game.setLevel100(target, true, false);
+    }
+    function jumpToMaxUnlockedLevel() {
+        if (!window.game || typeof window.game.getMaxLevel100 !== 'function') return;
+        const maxLv = window.game.getMaxLevel100();
+        if (window.game.getLevel100() < maxLv) {
+            window.game.vibrate?.(12);
+            window.game.setLevel100(maxLv, true, false);
+        }
+    }
+
+    // 7-Tap Secret Level Override on Hero Level Well
+    let _wellTapCount = 0;
+    let _wellTapTimer = null;
+    function onHeroLevelWellTap(event) {
+        if (event) event.stopPropagation();
+        _wellTapCount++;
+        if (_wellTapTimer) clearTimeout(_wellTapTimer);
+        if (_wellTapCount >= 7) {
+            _wellTapCount = 0;
+            _wellTapTimer = null;
+            window.game?.vibrate?.(22);
+            openLevelOverrideModal();
+            return;
+        }
+        _wellTapTimer = setTimeout(() => {
+            _wellTapCount = 0;
+            _wellTapTimer = null;
+        }, 1400);
+    }
+
+    function openLevelOverrideModal() {
+        const currentLv = window.game?.getLevel100 ? window.game.getLevel100() : 1;
+        syncOverrideControls(currentLv, 'init');
+        showModal('levelOverrideOverlay');
+        setTimeout(() => {
+            const inp = document.getElementById('levelOverrideInput');
+            if (inp) {
+                inp.focus();
+                inp.select?.();
+            }
+        }, 60);
+    }
+
+    function syncOverrideControls(rawVal, source) {
+        const inp = document.getElementById('levelOverrideInput');
+        const rng = document.getElementById('levelOverrideRange');
+        const badge = document.getElementById('overrideZoneBadge');
+        if (source === 'input' && (rawVal === '' || rawVal === null)) return;
+        const lv = Math.max(1, Math.min(100, Math.round(Number(rawVal) || 1)));
+        if (inp && source !== 'input') inp.value = String(lv);
+        if (rng && source !== 'range') rng.value = String(lv);
+        if (badge && window.game?.getZoneForLevel) {
+            const z = window.game.getZoneForLevel(lv);
+            badge.textContent = `${z.label} · LV ${z.start}–${z.end}`;
+        }
+    }
+
+    function stepOverrideLevel(delta) {
+        const inp = document.getElementById('levelOverrideInput');
+        const base = Math.max(1, Math.min(100, Math.round(Number(inp?.value) || (window.game?.getLevel100?.() || 1))));
+        const next = Math.max(1, Math.min(100, base + delta));
+        syncOverrideControls(next, 'step');
+    }
+
+    function applyLevelOverride() {
+        const inp = document.getElementById('levelOverrideInput');
+        const rng = document.getElementById('levelOverrideRange');
+        const raw = inp && inp.value !== '' ? inp.value : rng?.value;
+        const targetLv = Math.max(1, Math.min(100, Math.round(Number(raw) || 1)));
+        closeModal('levelOverrideOverlay');
+        if (window.game && typeof window.game.overrideLevel100 === 'function') {
+            window.game.overrideLevel100(targetLv);
+        }
+    }
+    function acceptMultiLevelSkip() {
+        const offer = window.game?.lastSolveSkipOffer;
+        const victoryOverlay = document.getElementById('victoryOverlay');
+        if (victoryOverlay) victoryOverlay.classList.remove('auto-solve-modal');
+        closeModal('victoryOverlay');
+        if (window.game) {
+            if (offer && Number.isFinite(offer.skipLevel)) {
+                window.game.lastSolveSkipOffer = null;
+                window.game.setLevel100(offer.skipLevel, true, true);
+            } else {
+                window.game.newGame();
+            }
+        }
+    }
     function advanceToNextLevel() { 
         const victoryOverlay = document.getElementById('victoryOverlay');
         if (victoryOverlay) victoryOverlay.classList.remove('auto-solve-modal');
         closeModal('victoryOverlay');
-        if (window.game) window.game.newGame(); 
+        if (window.game) {
+            window.game.lastSolveSkipOffer = null;
+            window.game.newGame();
+        }
     }
 
     function showModal(id) { const el = document.getElementById(id); el.style.display = 'flex'; setTimeout(() => el.classList.add('visible'), 10); }
@@ -3463,26 +4131,47 @@ html[data-pillars="on"] .sudoku-grid {
         game.gameWon = () => {
             origWon();
             const victoryOverlay = document.getElementById('victoryOverlay');
-            const reactionEl = document.querySelector('.victory-reaction');
+            const reactionEl = document.querySelector('#victoryOverlay .victory-reaction');
             const victoryTimeEl = document.getElementById('victoryTime');
             const leaderboardEl = document.getElementById('leaderboardSection');
+            const skipBtn = document.getElementById('victorySkipBtn');
+            const contBtn = document.getElementById('victoryContinueBtn');
+            const nextLv = typeof game.getLevel100 === 'function' ? game.getLevel100() : 1;
+            const offer = !game.wasAutoSolved ? game.lastSolveSkipOffer : null;
             
             if (game.wasAutoSolved) {
                 if (victoryOverlay) victoryOverlay.classList.add('auto-solve-modal');
                 if (reactionEl) reactionEl.style.display = 'none';
                 if (victoryTimeEl) victoryTimeEl.style.display = 'none';
                 if (leaderboardEl) leaderboardEl.style.display = 'none';
+                if (skipBtn) skipBtn.style.display = 'none';
+                if (contBtn) {
+                    contBtn.classList.remove('victory-secondary-btn');
+                    contBtn.textContent = 'CONTINUE';
+                }
             } else {
                 if (victoryOverlay) victoryOverlay.classList.remove('auto-solve-modal');
                 if (reactionEl) {
                     reactionEl.style.display = 'block';
-                    reactionEl.textContent = 'Solved';
+                    reactionEl.textContent = offer ? `Solved · ${offer.tag}` : 'Solved';
                 }
                 if (victoryTimeEl) {
                     victoryTimeEl.style.display = 'block';
                     victoryTimeEl.textContent = document.getElementById('game-timer').textContent;
                 }
                 if (leaderboardEl) leaderboardEl.style.display = 'block';
+                if (offer && skipBtn && contBtn) {
+                    skipBtn.style.display = 'block';
+                    skipBtn.textContent = `⚡ SKIP TO LV ${offer.skipLevel} (+${offer.delta})`;
+                    contBtn.classList.add('victory-secondary-btn');
+                    contBtn.textContent = `CONTINUE → LV ${offer.nextLevel}`;
+                } else {
+                    if (skipBtn) skipBtn.style.display = 'none';
+                    if (contBtn) {
+                        contBtn.classList.remove('victory-secondary-btn');
+                        contBtn.textContent = `CONTINUE → LV ${nextLv}`;
+                    }
+                }
             }
             showModal('victoryOverlay');
         };
@@ -3506,37 +4195,9 @@ html[data-pillars="on"] .sudoku-grid {
         };
 
         game.updateAutoDashboard = function() {
-            const levelBtn = document.getElementById('level_indicator');
-            const footerLabel = document.getElementById('difficulty_toggle_label');
-            const dialLabel = document.getElementById('difficulty_display_label');
-            
-            if (levelBtn) {
-                const preset = this.getDifficultyPreset();
-                const rating = this.getAutoDifficultyLabel();
-                this.renderLevelDial(levelBtn, rating);
-                levelBtn.dataset.difficulty = preset.key;
-                levelBtn.title = `Level ${this.getGlobalStep() + 1} of 16: ${this.getLevelName()}`;
-                levelBtn.setAttribute('aria-label', `${rating} difficulty. Click to change difficulty`);
-                
-                // Sync dial rotation
-                const index = DIFFICULTY_PRESETS.findIndex(item => item.key === preset.key);
-                const percent = index / (DIFFICULTY_PRESETS.length - 1);
-                const angle = percent * (2 * Math.PI);
-                levelBtn.style.setProperty('--dial-angle', `${angle}rad`);
-                if (dialLabel) {
-                    const isMaster = preset.key === 'master';
-                    dialLabel.textContent = this.getDialLevelText();
-                    dialLabel.toggleAttribute('data-master-stars', isMaster);
-                    if (isMaster) dialLabel.setAttribute('aria-label', this.getMasterStage().label);
-                    else dialLabel.removeAttribute('aria-label');
-                }
-                
-                // Sync Footer Difficulty Label
-                if (footerLabel) {
-                    footerLabel.textContent = rating;
-                }
-            }
+            this.renderHighwayLevelBar();
         };
+        game.updateAutoDashboard();
     }
     function initializeApp() {
         if (isInitialized) return;
